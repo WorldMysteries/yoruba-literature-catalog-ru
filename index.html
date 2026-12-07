@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Untold Archive — Каталог йорубской литературы</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #F8F7F4;
+      --bg-surface: #FFFFFF;
+      --bg-muted: #EFECE6;
+      --text-ink: #141413;
+      --text-muted: #57534E;
+      --border-hairline: #E4E0D8;
+      --accent-lapis: #1B365D;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .site-header {
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(248, 247, 244, 0.94);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 16px 0;
+    }
+
+    .brand {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .header-stats {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hero {
+      padding: 56px 0 40px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .hero-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-lapis);
+      font-weight: 600;
+      margin: 0 0 12px;
+    }
+
+    .hero-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.08;
+      margin: 0 0 16px;
+      max-width: 18ch;
+    }
+
+    .hero-lead {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 66ch;
+      margin: 0 0 28px;
+    }
+
+    .toc-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .toc-nav a {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-ink);
+      text-decoration: none;
+      padding: 4px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toc-nav a:hover {
+      color: var(--accent-lapis);
+      border-bottom-color: var(--accent-lapis);
+    }
+
+    .catalog-section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-header {
+      margin-bottom: 32px;
+      max-width: 72ch;
+    }
+
+    .section-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-lapis);
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+
+    .section-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 600;
+      margin: 0 0 10px;
+      line-height: 1.15;
+    }
+
+    .section-desc {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .authors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .author-card,
+    .author-details {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 24px;
+    }
+
+    .author-details { padding: 0; }
+
+    .author-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      border-bottom: 1px solid transparent;
+    }
+
+    .author-details[open] .author-summary {
+      border-bottom-color: var(--border-hairline);
+    }
+
+    .author-summary::-webkit-details-marker { display: none; }
+
+    .author-heading strong {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      display: block;
+      line-height: 1.2;
+    }
+
+    .author-years, .tabular {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .author-body { padding: 18px 24px 24px; }
+
+    .author-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .author-name {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin: 0 0 4px;
+      line-height: 1.2;
+    }
+
+    .author-role {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .author-count {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .author-bio {
+      margin: 0 0 18px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .works-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .work-item {
+      padding: 12px 0;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .work-item:target {
+      background: rgba(27, 54, 93, 0.05);
+      padding-left: 10px;
+      padding-right: 10px;
+      margin-left: -10px;
+      margin-right: -10px;
+    }
+
+    .work-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 12px;
+    }
+
+    .work-code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .work-link {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--accent-lapis);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(27, 54, 93, 0.28);
+      transition: border-color 0.15s ease;
+    }
+
+    .work-link:hover {
+      border-bottom-color: var(--accent-lapis);
+    }
+
+    .work-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-left: auto;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .work-summary {
+      margin: 6px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .site-footer {
+      padding: 36px 0 48px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .authors-grid { grid-template-columns: 1fr; }
+      .work-meta { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="https://untoldarchive.com/ru/">Untold Archive</a>
+      <div class="header-stats">6 разделов · 19 авторов · 24 произведений</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="hero-kicker">Литературный архив · Сводный указатель</p>
+      <h1 class="hero-title">Каталог йорубской литературы</h1>
+      <p class="hero-lead">
+        Систематизированное собрание на русском языке в трёх уровнях: эпохи и литературные разделы Нигерии от устной поэзии оракула до современного романа, великие писатели и их главные произведения.
+      </p>
+      <nav class="toc-nav" aria-label="Разделы каталога">
+        <a href="#yo-oral">Раздел I: Устная традиция: оракул Ифа, хвалебные имена и охотничьи песни</a>
+        <a href="#yo-early-writing">Раздел II: Начало письменной традиции</a>
+        <a href="#yo-novel">Раздел III: Рождение романа на языке йоруба</a>
+        <a href="#yo-theatre">Раздел IV: Народный театр и драма</a>
+        <a href="#yo-english">Раздел V: Англоязычная проза и драма: от Тутуолы до Нобелевской премии</a>
+        <a href="#yo-contemporary">Раздел VI: Современный роман и диаспора</a>
+      </nav>
+    </section>
+
+      <section class="catalog-section" id="yo-oral">
+        <div class="section-header">
+          <p class="section-kicker">Раздел I · до XIX века</p>
+          <h2 class="section-title">Устная традиция: оракул Ифа, хвалебные имена и охотничьи песни</h2>
+          <p class="section-desc">Живая словесность народа йоруба, передаваемая жрецами, певцами и охотниками из поколения в поколение.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-ifa-tradition">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Жрецы-бабалаво (традиция Ифа)</h3>
+                  <p class="author-role">Хранители оракула Ифа · <span class="tabular">устная традиция</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Жрецы-прорицатели, выучивающие наизусть тысячи стихов, из которых складывается система гадания.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-odu-ifa">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-01.01</span>
+                    <a class="work-link" href="./works/ifa-tradition-odu-ifa.html">Оду Ифа</a>
+                    <span class="work-meta">устная традиция · Корпус священных стихов</span>
+                  </div>
+                  <p class="work-summary">Свод из 256 знаков-оду, к каждому из которых относятся стихи, мифы, пословицы и советы на все случаи жизни.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-ijala-hunters">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Охотники-певцы иджала</h3>
+                  <p class="author-role">Почитатели Огуна, бога железа и охоты · <span class="tabular">устная традиция</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Профессиональные исполнители песен, которые поют на праздниках и обрядах охотников.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-ijala">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-01.02</span>
+                    <a class="work-link" href="./works/ijala-hunters-ijala.html">Иджала</a>
+                    <span class="work-meta">устная традиция · Охотничья поэзия</span>
+                  </div>
+                  <p class="work-summary">Напевные песни о подвигах охотников, силе Огуна и жизни в лесу, исполняемые в особой звучной манере.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-oriki-bards">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Сказители-орики</h3>
+                  <p class="author-role">Певцы родословных и хвалебных имён · <span class="tabular">устная традиция</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Мастера слова, прославляющие людей, города и божеств в образных хвалебных речитативах.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-oriki">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-01.03</span>
+                    <a class="work-link" href="./works/oriki-bards-oriki.html">Орики</a>
+                    <span class="work-meta">устная традиция · Хвалебная поэзия</span>
+                  </div>
+                  <p class="work-summary">Многосоставные хвалебные «имена», в которых перечисляются подвиги, происхождение и достоинства героя.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="yo-early-writing">
+        <div class="section-header">
+          <p class="section-kicker">Раздел II · 1843–1921 годы</p>
+          <h2 class="section-title">Начало письменной традиции</h2>
+          <p class="section-desc">Первые словари, переводы и исторические сочинения, созданные на основе латинского письма.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-crowther">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Сэмюэл Аджаи Краутер</h3>
+                  <p class="author-role">Миссионер, лингвист и первый африканский англиканский епископ · <span class="tabular">ок. 1809–1891</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Бывший невольник, заложивший основы письменного языка йоруба.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-vocabulary-yoruba">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-02.01</span>
+                    <a class="work-link" href="./works/crowther-vocabulary-yoruba.html">Словарь языка йоруба</a>
+                    <span class="work-meta">1843 · Словарь и грамматика</span>
+                  </div>
+                  <p class="work-summary">Первый систематический труд по языку йоруба, ставший основой орфографии и школьного обучения.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-samuel-johnson">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Сэмюэл Джонсон</h3>
+                  <p class="author-role">Священник и историк · <span class="tabular">1846–1901</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Историк, записавший предания о происхождении и войнах йорубских государств.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-history-of-the-yorubas">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-02.02</span>
+                    <a class="work-link" href="./works/samuel-johnson-history-of-the-yorubas.html">История йоруба</a>
+                    <span class="work-meta">1897 (изд. 1921) · Исторический труд</span>
+                  </div>
+                  <p class="work-summary">Подробная хроника от легендарного Ифе до британского протектората, основанная на рассказах стариков и придворных певцов.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="yo-novel">
+        <div class="section-header">
+          <p class="section-kicker">Раздел III · 1930–1955 годы</p>
+          <h2 class="section-title">Рождение романа на языке йоруба</h2>
+          <p class="section-desc">Первые романы и повествовательные сочинения, соединившие фольклор и христианскую назидательность.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-isaac-thomas">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Исаак Бабалола Томас</h3>
+                  <p class="author-role">Писатель и журналист · <span class="tabular">1886–1936</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор романа, печатавшегося с продолжением в газете.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-segilola">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-03.01</span>
+                    <a class="work-link" href="./works/isaac-thomas-segilola.html">Сегилола</a>
+                    <span class="work-meta">1930 · Роман</span>
+                  </div>
+                  <p class="work-summary">История красавицы Сегилолы, пережившей богатство, разорение и позор, рассказанная в форме исповеди.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-fagunwa">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Даниэль Олоруфеми Фагунва</h3>
+                  <p class="author-role">Основоположник йорубского романа · <span class="tabular">1903–1963</span></p>
+                </div>
+                <span class="author-count">3 произв.</span>
+              </header>
+              <p class="author-bio">Учитель и писатель, чьи фантастические повести стали классикой.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-ogboju-ode">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-03.02</span>
+                    <a class="work-link" href="./works/fagunwa-ogboju-ode.html">Охотник в лесу демонов</a>
+                    <span class="work-meta">1938 · Роман</span>
+                  </div>
+                  <p class="work-summary">Приключения храброго охотника Аквири, сражающегося с чудовищами в лесу, где живут духи.</p>
+                </li>
+                <li class="work-item" id="work-igbo-olodumare">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-03.03</span>
+                    <a class="work-link" href="./works/fagunwa-igbo-olodumare.html">Лес Всевышнего</a>
+                    <span class="work-meta">1949 · Роман</span>
+                  </div>
+                  <p class="work-summary">Странствия героя по лесу, где каждый встречный несёт урок о честности и храбрости.</p>
+                </li>
+                <li class="work-item" id="work-irinkerindo">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-03.04</span>
+                    <a class="work-link" href="./works/fagunwa-irinkerindo.html">Иринкеринду в лесу Элегбеже</a>
+                    <span class="work-meta">1954 · Роман</span>
+                  </div>
+                  <p class="work-summary">Новая череда испытаний героя в сказочном лесу и размышления об ответственности и дружбе.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-delano">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Исаак Олавале Делано</h3>
+                  <p class="author-role">Писатель, лексикограф и журналист · <span class="tabular">1904–1979</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Один из первых йорубских прозаиков, писавший о современной жизни.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-aiye-daiye-oyinbo">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-03.05</span>
+                    <a class="work-link" href="./works/delano-aiye-daiye-oyinbo.html">Мир стал миром белого человека</a>
+                    <span class="work-meta">1955 · Роман</span>
+                  </div>
+                  <p class="work-summary">Рассказ о том, как традиционная жизнь сталкивается с европейской культурой и меняется под её влиянием.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="yo-theatre">
+        <div class="section-header">
+          <p class="section-kicker">Раздел IV · 1944–1970 годы</p>
+          <h2 class="section-title">Народный театр и драма</h2>
+          <p class="section-desc">Йорубская народная опера, историческая драма и переосмысление европейской классики.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-ogunde">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Хьюберт Огунде</h3>
+                  <p class="author-role">Основатель йорубского театра · <span class="tabular">1916–1990</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Актёр, режиссёр и драматург, создавший профессиональный театр Нигерии.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-garden-of-eden">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-04.01</span>
+                    <a class="work-link" href="./works/ogunde-garden-of-eden.html">Райский сад и престол Божий</a>
+                    <span class="work-meta">1944 · Народная опера</span>
+                  </div>
+                  <p class="work-summary">Музыкальная драма о библейском падении и надежде на спасение, исполненная с пением и танцами.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-duro-ladipo">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Дуро Ладипо</h3>
+                  <p class="author-role">Драматург и режиссёр · <span class="tabular">1931–1978</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Создатель театра «Мбари Мбайо» в Ошогбо.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-oba-koso">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-04.02</span>
+                    <a class="work-link" href="./works/duro-ladipo-oba-koso.html">Оба Косо («Царь не повесился»)</a>
+                    <span class="work-meta">1963 · Народная опера</span>
+                  </div>
+                  <p class="work-summary">Трагедия царя Шанго, чья жестокость и гордыня привели к падению и превращению в божество.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-rotimi">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Ола Ротими</h3>
+                  <p class="author-role">Драматург и режиссёр · <span class="tabular">1938–2000</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор пьес, соединяющих европейские сюжеты и африканский быт.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-gods-are-not-to-blame">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-04.03</span>
+                    <a class="work-link" href="./works/rotimi-gods-are-not-to-blame.html">Боги не виноваты</a>
+                    <span class="work-meta">1968 · Драма</span>
+                  </div>
+                  <p class="work-summary">Перенос трагедии Софокла о царе Эдипе в мир йорубского царства.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-isola">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Акинвуми Исола</h3>
+                  <p class="author-role">Драматург и романист · <span class="tabular">род. 1939</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Писатель, обращавшийся к исторической судьбе Ибадана.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-efunsetan-aniwura">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-04.04</span>
+                    <a class="work-link" href="./works/isola-efunsetan-aniwura.html">Эфунсетан Анивура</a>
+                    <span class="work-meta">1970 · Историческая драма</span>
+                  </div>
+                  <p class="work-summary">Судьба властной купчихи и главы женщин Ибадана, чья жестокость и богатство ведут к гибели.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="yo-english">
+        <div class="section-header">
+          <p class="section-kicker">Раздел V · 1952–1982 годы</p>
+          <h2 class="section-title">Англоязычная проза и драма: от Тутуолы до Нобелевской премии</h2>
+          <p class="section-desc">Писатели-йоруба, создавшие нигерийскую литературу на английском языке и привлёкшие к ней внимание всего мира.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-tutuola">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Эймос Тутуола</h3>
+                  <p class="author-role">Прозаик-самоучка · <span class="tabular">1920–1997</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Служащий, чьи книги принесли йорубскому фольклору мировую известность.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-palm-wine-drinkard">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-05.01</span>
+                    <a class="work-link" href="./works/tutuola-palm-wine-drinkard.html">Пьянарь из пальмового вина</a>
+                    <span class="work-meta">1952 · Роман</span>
+                  </div>
+                  <p class="work-summary">Любитель пальмового вина отправляется в Страну мёртвых, чтобы вернуть своего погибшего виночерпия.</p>
+                </li>
+                <li class="work-item" id="work-bush-of-ghosts">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-05.02</span>
+                    <a class="work-link" href="./works/tutuola-bush-of-ghosts.html">Моя жизнь в лесу духов</a>
+                    <span class="work-meta">1954 · Роман</span>
+                  </div>
+                  <p class="work-summary">Мальчик, заблудившийся в чаще, годами скитается среди духов и чудищ.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-soyinka">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Воле Шойинка</h3>
+                  <p class="author-role">Драматург, поэт и прозаик, лауреат Нобелевской премии 1986 года · <span class="tabular">род. 1934</span></p>
+                </div>
+                <span class="author-count">3 произв.</span>
+              </header>
+              <p class="author-bio">Первый африканский писатель, получивший Нобелевскую премию по литературе.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-lion-and-the-jewel">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-05.03</span>
+                    <a class="work-link" href="./works/soyinka-lion-and-the-jewel.html">Лев и Жемчужина</a>
+                    <span class="work-meta">1963 · Комедия</span>
+                  </div>
+                  <p class="work-summary">Деревенская красавица Сиди выбирает между молодым учителем и старым вождём Барока.</p>
+                </li>
+                <li class="work-item" id="work-death-and-the-kings-horseman">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-05.04</span>
+                    <a class="work-link" href="./works/soyinka-death-and-the-kings-horseman.html">Смерть и королевский всадник</a>
+                    <span class="work-meta">1975 · Трагедия</span>
+                  </div>
+                  <p class="work-summary">Всадник царя Элесин должен добровольно уйти из жизни вслед за правителем, но колониальные власти вмешиваются.</p>
+                </li>
+                <li class="work-item" id="work-ake">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-05.05</span>
+                    <a class="work-link" href="./works/soyinka-ake.html">Аке: годы детства</a>
+                    <span class="work-meta">1981 · Автобиография</span>
+                  </div>
+                  <p class="work-summary">Воспоминания о детстве в Абеокуте, семье пастора и первых впечатлениях от мира.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-osofisan">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Феми Ософисан</h3>
+                  <p class="author-role">Драматург и критик · <span class="tabular">род. 1946</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор политических пьес и переосмыслений мифов.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-morountodun">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-05.06</span>
+                    <a class="work-link" href="./works/osofisan-morountodun.html">Морунтодун</a>
+                    <span class="work-meta">1982 · Историческая драма</span>
+                  </div>
+                  <p class="work-summary">История героини, вставшей на защиту крестьян во время восстания против налогов.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+      <section class="catalog-section" id="yo-contemporary">
+        <div class="section-header">
+          <p class="section-kicker">Раздел VI · 2007 год — настоящее время</p>
+          <h2 class="section-title">Современный роман и диаспора</h2>
+          <p class="section-desc">Новое поколение писателей, пишущих о семье, любви, власти и будущем.</p>
+        </div>
+        <div class="authors-grid">
+            <article class="author-card" id="author-sade-adeniran">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Сейд Аденирян</h3>
+                  <p class="author-role">Писательница нигерийской диаспоры · <span class="tabular">современница</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор романов о взрослении и миграции.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-imagine-this">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-06.01</span>
+                    <a class="work-link" href="./works/sade-adeniran-imagine-this.html">Imagine This</a>
+                    <span class="work-meta">2007 · Роман</span>
+                  </div>
+                  <p class="work-summary">Рассказ девочки Лола Ояйеми о детстве в Лондоне и Лагосе, расставании с родиной и первых потерях.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-lola-shoneyin">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Лола Шонейин</h3>
+                  <p class="author-role">Поэтесса и романистка · <span class="tabular">род. 1974</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор романа о многожёнстве в современном нигерийском браке.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-baba-segi">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-06.02</span>
+                    <a class="work-link" href="./works/lola-shoneyin-baba-segi.html">Тайная жизнь жён Баба Сеги</a>
+                    <span class="work-meta">2010 · Роман</span>
+                  </div>
+                  <p class="work-summary">Четыре жены торговца Баба Сеги и секреты, которые раскрываются, когда в дом приходит образованная Бисо.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-ayobami-adebayo">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Айоби Адебайо</h3>
+                  <p class="author-role">Романистка · <span class="tabular">род. 1988</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Одна из самых заметных молодых нигерийских писательниц.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-stay-with-me">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-06.03</span>
+                    <a class="work-link" href="./works/ayobami-adebayo-stay-with-me.html">Останься со мной</a>
+                    <span class="work-meta">2017 · Роман</span>
+                  </div>
+                  <p class="work-summary">Брак Йеджиде и Акинтунде, разрушаемый давлением семьи, бесплодием и общественными ожиданиями.</p>
+                </li>
+              </ul>
+            </article>
+            <article class="author-card" id="author-tade-thompson">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Тейд Томпсон</h3>
+                  <p class="author-role">Писатель-фантаст и психиатр · <span class="tabular">род. 1969</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Британо-нигерийский писатель, переносящий йорубскую мифологию в научную фантастику.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-rosewater">
+                  <div class="work-row">
+                    <span class="work-code">ЙО-06.04</span>
+                    <a class="work-link" href="./works/tade-thompson-rosewater.html">Розуотер</a>
+                    <span class="work-meta">2016 · Научно-фантастический роман</span>
+                  </div>
+                  <p class="work-summary">Нигерийский город, выросший вокруг инопланетного купола, и телепат, расследующий таинственные смерти.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+  </main>
+
+  <footer class="container site-footer">
+    <span>Untold Archive — Собрание йорубской литературы</span>
+    <span>© <a href="https://untoldarchive.com/ru/" class="work-link">UntoldArchive.com</a></span>
+  </footer>
+</body>
+</html>
